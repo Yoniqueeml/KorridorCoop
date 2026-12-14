@@ -46,32 +46,6 @@ namespace KorridorCoop
             return false;
         }
 
-        // ---- test: skip to the level's boss (leader's button, everyone at once) ----
-        public static bool CanSkipToBoss
-        {
-            get { try { return Net.Active && Net.IsHost && Coop.InRun && LevelManager.I != null && !LevelManager.I.spawnedBoss && MainManager.I.currentBoss == null; } catch { return false; } }
-        }
-
-        public static bool TestMode;
-        public const float TestDamage = 250f;
-        public const float TestPlayerHp = 5000f;
-
-        public static void SkipToBoss(bool broadcast)
-        {
-            TestMode = true;
-            Ui.Toast($"TEST MODE: {TestDamage:0}+ damage per hit, {TestPlayerHp:0} HP", 5f);
-            try { var s = Coop.Save; if (s != null && !Coop.Downed) s.hp = TestPlayerHp; } catch { }
-            if (broadcast) { Net.Begin(Msg.DebugBoss).Write(true); Net.SendAll(true); }
-            try
-            {
-                var lm = LevelManager.I;
-                if (lm == null) return;
-                if (lm.spawnedBoss) { Plugin.Log.LogInfo("[Boss] test: boss already spawned"); return; }
-                Plugin.Log.LogInfo("[Boss] test: spawning the level's boss in front of the player");
-                lm.SpawnBossInFrontOfPlayer();
-            }
-            catch (System.Exception e) { Plugin.Log.LogWarning("[Boss] test spawn failed: " + e.Message); }
-        }
 
         // ---- patches ----
         public static bool DieAllowed(OpponentBehavior b)

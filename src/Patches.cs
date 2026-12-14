@@ -17,7 +17,6 @@ namespace KorridorCoop
             // (shared-seed level generation removed in 0.6.2: the host spawns all enemies, reseeding only disturbed the game)
 
             // --- difficulty scaling ---
-            Patch(h, typeof(OpponentsManager), "SpawnAllOpponentsFromConfig", prefix: nameof(SpawnAll_Prefix), postfix: nameof(SpawnAll_Postfix));
             Patch(h, typeof(OpponentHealth), "SetMaxHP", prefix: nameof(SetMaxHP_Prefix), postfix: nameof(SetMaxHP_Postfix));
             Patch(h, typeof(OpponentHealth_Joan), "SetMaxHP", prefix: nameof(SetMaxHP_Prefix), postfix: nameof(SetMaxHP_Postfix));
 
@@ -74,7 +73,6 @@ namespace KorridorCoop
 
             // --- player death -> downed / respawn ---
             Patch(h, typeof(Player), "Die", prefix: nameof(PlayerDie_Prefix));
-            Patch(h, typeof(Player), "MaxHP", postfix: nameof(TestMaxHp_Postfix));
             Patch(h, typeof(Player), "TakeDamage", prefix: nameof(PlayerTakeDamage_Prefix));
             Patch(h, typeof(MainManager), "Defeat", prefix: nameof(Defeat_Prefix));
 
@@ -114,21 +112,6 @@ namespace KorridorCoop
         }
 
         // ================= difficulty =================
-        private static void SpawnAll_Prefix(OpponentSpawnParameters __0, out Vector2 __state)
-        {
-            __state = __0 != null ? __0.amounts : default;
-            if (__0 == null || !Net.Active || !Net.IsHost || Coop.LevelPlayers <= 1 || TeamSettings.CountPer <= 0f) return;
-            // only scale real head-counts (e.g. 3..6); curve-driven / fractional parameters are left untouched
-            if (__0.SpawnsByCurve() || __state.x < 1f || __state.y < 1f) return;
-            float m = Coop.CountMultiplier(Coop.LevelPlayers);
-            __0.amounts = new Vector2(Mathf.Ceil(__state.x * m), Mathf.Ceil(__state.y * m));
-        }
-
-        private static void SpawnAll_Postfix(OpponentSpawnParameters __0, Vector2 __state)
-        {
-            if (__0 != null) __0.amounts = __state; // config asset is shared - always restore
-        }
-
         private static void SetMaxHP_Prefix(OpponentHealth __instance, out float __state)
         {
             __state = __instance.hp;
@@ -150,9 +133,6 @@ namespace KorridorCoop
         // a downed player deals no damage at all (melee contact, auras, bats...) - teammates' synced hits still apply
         private static bool EnemyTakeDamage_Prefix(OpponentHealth __instance, ref float __0, ref float __result)
         {
-            // test mode (skip-to-boss): every hit does at least TestDamage (outermost call only, not remote hits)
-            if (BossSync.TestMode && Coop.DamageDepth == 0 && !Coop.ApplyingRemote && __0 > 0f && __0 < BossSync.TestDamage)
-                __0 = BossSync.TestDamage;
             if (Net.Active && Coop.DamageDepth == 0 && !Coop.ApplyingRemote && __0 > 0f && Coop.LevelPlayers > 1)
             {
                 try { if (BossSync.IsBoss(__instance.behavior)) __0 *= TeamSettings.BossDamageFactor(Coop.LevelPlayers); } catch { }
@@ -279,11 +259,6 @@ namespace KorridorCoop
         private static void GetItem_Postfix(string __0) => Economy.OnLocalItem(__0);
 
         // ================= player death =================
-        private static void TestMaxHp_Postfix(ref float __result)
-        {
-            if (BossSync.TestMode && __result < BossSync.TestPlayerHp) __result = BossSync.TestPlayerHp;
-        }
-
         private static bool PlayerDie_Prefix()
         {
             if (!Net.Active || Coop.AllowDefeat) return true;

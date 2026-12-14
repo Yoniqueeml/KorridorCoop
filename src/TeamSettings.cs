@@ -16,7 +16,6 @@ namespace KorridorCoop
         private static bool UseHost => Net.Active && !Net.IsHost && _haveHost;
 
         public static float HpPer => UseHost ? _hHp : Plugin.HpPerExtraPlayer.Value;
-        public static float CountPer => UseHost ? _hCount : Plugin.CountPerExtraPlayer.Value;
         public static float RespawnSeconds => UseHost ? _hResp : Plugin.RespawnSeconds.Value;
         public static float RespawnHp => UseHost ? _hRespHp : Plugin.RespawnHpFraction.Value;
         public static float BossPer => UseHost ? _hBoss : Plugin.BossToughPerPlayer.Value;
@@ -30,7 +29,6 @@ namespace KorridorCoop
             switch (which)
             {
                 case 0: Plugin.HpPerExtraPlayer.Value = Mathf.Clamp(v, 0f, 3f); break;
-                case 1: Plugin.CountPerExtraPlayer.Value = Mathf.Clamp(v, 0f, 2f); break;
                 case 2: Plugin.RespawnSeconds.Value = Mathf.Clamp(v, 5f, 120f); break;
                 case 3: Plugin.RespawnHpFraction.Value = Mathf.Clamp(v, 0.1f, 1f); break;
                 case 4: Plugin.BossToughPerPlayer.Value = Mathf.Clamp(v, 0f, 3f); break;
@@ -45,7 +43,7 @@ namespace KorridorCoop
             _nextSend = Time.unscaledTime + 2f;
             var w = Net.Begin(Msg.Settings);
             w.Write(Plugin.HpPerExtraPlayer.Value);
-            w.Write(Plugin.CountPerExtraPlayer.Value);
+            w.Write(0f); // enemy count scaling removed (slot kept)
             w.Write(Plugin.RespawnSeconds.Value);
             w.Write(Plugin.RespawnHpFraction.Value);
             w.Write(Plugin.BossToughPerPlayer.Value);

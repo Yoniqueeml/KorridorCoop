@@ -59,7 +59,7 @@ namespace KorridorCoop
         public const int Channel = 7;
         public const int MaxPlayers = 250;   // Steam lobby limit - effectively unlimited
         private const string KeyCode = "kcoop_code", KeySeed = "kcoop_seed", KeyVer = "kcoop_ver";
-        private const string ProtocolVersion = "26";
+        private const string ProtocolVersion = "27";
 
         public enum State { Off, Creating, Searching, Joining, InLobby, Failed }
 

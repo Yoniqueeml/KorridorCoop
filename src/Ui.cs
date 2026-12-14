@@ -207,8 +207,7 @@ namespace KorridorCoop
             float ph = pad * 2 + 50 * sc /*title*/ + 16 * sc + rowH * 1.3f /*name*/ + 12 * sc + rowH /*colors*/ + 18 * sc
                        + (Net.Active ? (rowH * 2.4f + players * 30 * sc + rowH * 1.3f + 30 * sc + (Coop.InRun ? rowH * 1.3f : 0))
                                      : (CanJoin ? rowH * 1.4f + 24 * sc + rowH * 1.3f : rowH))
-                       + 40 * sc + rowH * 5 /*settings*/ + rowH /*highlight*/
-                       + (BossSync.CanSkipToBoss ? rowH * 1.15f : 0)
+                       + 40 * sc + rowH * 4 /*settings*/ + rowH /*highlight*/
                        + 26 * sc /*status*/ + (MenuOpen || LobbyRoom.InMenu ? 0 : 0);
             if (_lastMenuH > 0f) ph = _lastMenuH;
             GUI.Box(new Rect(px, py, pw, ph), GUIContent.none, m.Panel);
@@ -303,12 +302,6 @@ namespace KorridorCoop
                 y += rowH;
             }
 
-            if (BossSync.CanSkipToBoss)
-            {
-                if (GUI.Button(new Rect(x, y, w, rowH * 1.0f), "TEST: skip to boss (whole party)", m.Btn))
-                { BossSync.SkipToBoss(true); Toast("Boss incoming!"); MenuOpen = false; }
-                y += rowH * 1.15f;
-            }
 
             string status = Net.StatusText;
             _lastMenuH = (y + 2 * sc + 16 * sc + pad * 0.7f) - py;
@@ -322,7 +315,6 @@ namespace KorridorCoop
             GUI.Label(new Rect(x, y, w, 16 * sc), edit ? "Difficulty (leader sets it)" : "Difficulty (set by the leader)", m.Dim);
             y += 18 * sc;
             SettingRow(x, ref y, w, rowH, sc, m, edit, "Enemy HP per player", $"+{TeamSettings.HpPer * 100f:0}%", 0, TeamSettings.HpPer, 0.1f);
-            SettingRow(x, ref y, w, rowH, sc, m, edit, "Enemies per player", $"+{TeamSettings.CountPer * 100f:0}%", 1, TeamSettings.CountPer, 0.1f);
             SettingRow(x, ref y, w, rowH, sc, m, edit, "Respawn after", $"{TeamSettings.RespawnSeconds:0} s", 2, TeamSettings.RespawnSeconds, 5f);
             SettingRow(x, ref y, w, rowH, sc, m, edit, "Boss toughness per player", $"+{TeamSettings.BossPer * 100f:0}%", 4, TeamSettings.BossPer, 0.1f);
             SettingRow(x, ref y, w, rowH, sc, m, edit, "HP after respawn", $"{TeamSettings.RespawnHp * 100f:0}%", 3, TeamSettings.RespawnHp, 0.1f);

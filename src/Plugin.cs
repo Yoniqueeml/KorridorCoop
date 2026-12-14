@@ -16,10 +16,10 @@ namespace KorridorCoop
         public static void LogOnce(string key, string msg) { if (_onceKeys.Add(key)) Log.LogInfo(msg); }
 
         public const string Guid = "mark.korridor.coop";
-        public const string Version = "0.21.0";
+        public const string Version = "0.21.1";
 
         internal static new ManualLogSource Log;
-        internal static ConfigEntry<float> RespawnSeconds, RespawnHpFraction, HpPerExtraPlayer, CountPerExtraPlayer;
+        internal static ConfigEntry<float> RespawnSeconds, RespawnHpFraction, HpPerExtraPlayer;
         internal static ConfigEntry<bool> ShowGhosts, SyncDistance, HostSpawns, NoPauseInCoop, SharedEconomy, SharedItems;
         internal static ConfigEntry<float> NameTagHeight;
         internal static ConfigEntry<float> ShareDistance;
@@ -40,8 +40,6 @@ namespace KorridorCoop
                 "Fraction of max HP a player respawns with.");
             HpPerExtraPlayer = Config.Bind("Difficulty", "EnemyHpScalePerExtraPlayer", 0.5f,
                 "Enemy HP bonus per extra player. 0.5 => 2p x1.5, 3p x2, 4p x2.5");
-            CountPerExtraPlayer = Config.Bind("Difficulty", "EnemyCountBonusPerExtraPlayer", 0f,
-                "Extra enemies per extra player (0 = same horde as single player). 0.25 => 2p x1.25");
             ShowGhosts = Config.Bind("Visual", "ShowTeammates", true, "Show the other players' gunners in your corridor.");
             HostSpawns = Config.Bind("Co-op", "HostSpawnsEnemies", true,
                 "Enemies are spawned by the lobby leader and copied to everyone (identical hordes).");

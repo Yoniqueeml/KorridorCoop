@@ -57,7 +57,6 @@ namespace KorridorCoop
             ((long)seg << 32) | ((long)(inc & 0xFFFF) << 16) | (long)(slot & 0xFFFF);
 
         public static float HpMultiplier(int players) => 1f + TeamSettings.HpPer * (players - 1);
-        public static float CountMultiplier(int players) => 1f + TeamSettings.CountPer * (players - 1);
 
         private static OpponentBehavior FindEnemy(long key)
         {
@@ -98,7 +97,7 @@ namespace KorridorCoop
             _levelStartTime = Time.unscaledTime;
             SetLocalGray(false);
             if (Net.Active)
-                Plugin.Log.LogInfo($"[Coop] Level start with {LevelPlayers} players: enemy HP x{HpMultiplier(LevelPlayers):0.##}, count x{CountMultiplier(LevelPlayers):0.##}");
+                Plugin.Log.LogInfo($"[Coop] Level start with {LevelPlayers} players: enemy HP x{HpMultiplier(LevelPlayers):0.##}");
         }
 
         public static void Update()
@@ -121,7 +120,6 @@ namespace KorridorCoop
             Spawns.ClientUpdate();
             if (InRun) { ZeroHpGuard(); ZombieSweep(); BossSync.Update(); }
             LobbyRoom.Update();
-            if (BossSync.TestMode && LobbyRoom.InMenu) { BossSync.TestMode = false; Plugin.Log.LogInfo("[Boss] test mode off (back in the menu)"); }
             if (Downed && LobbyRoom.InMenu) { Downed = false; RespawnLeft = 0; SetLocalGray(false); Plugin.Log.LogInfo("[Coop] back in the menu - no longer down"); }
             ChoiceSync.Update();
             TeamSettings.Update();
@@ -609,7 +607,6 @@ namespace KorridorCoop
                 case Msg.BossStack: BossSync.OnStack(r); break;
                 case Msg.RoomMove: CatacombsVote.OnRoomMove(r); break;
                 case Msg.RoomSync: CatacombsVote.OnRoomSync(r); break;
-                case Msg.DebugBoss: r.ReadBoolean(); if (!Net.IsHost && InRun) BossSync.SkipToBoss(false); break;
 
                 case Msg.TeamHit:
                 {
