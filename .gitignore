@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+interop/
+*.dump
+dump.cs
+script.json
+GameAssembly.dll
+global-metadata.dat
